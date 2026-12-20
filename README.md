@@ -28,6 +28,10 @@ https://github.com/user-attachments/assets/2e3b6115-1885-428e-a156-14f31c2aba78
 
 https://github.com/user-attachments/assets/f6b4a050-ba5d-4b0b-8a48-d64a29d4c186
 
+https://github.com/user-attachments/assets/a7e43386-a0a6-4e1c-8d8c-f343d3c12e43
+
+https://github.com/user-attachments/assets/e5a20895-d1d7-46c1-a0fc-dc0aa6f17062
+
 ## Running Locally
 
 Open `index.html` directly in your browser, or serve the repository root over HTTP:
