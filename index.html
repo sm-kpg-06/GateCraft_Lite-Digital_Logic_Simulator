@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GateCraft (Lite) — Digital Logic Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h6a5 5 0 0 1 0 10H4V7z" />
+            <line x1="2" y1="10" x2="4" y2="10" />
+            <line x1="2" y1="14" x2="4" y2="14" />
+            <line x1="15" y1="12" x2="22" y2="12" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>GateCraft <span class="badge">LITE</span></h1>
+        </div>
+      </div>
+
+      <div class="toolbar-group sim-controls" role="group" aria-label="Simulation controls">
+        <button id="btn-wire-mode" class="btn" title="Toggle Draw Wire Mode (W)">
+          <span class="btn-icon">〰</span>
+          <span id="wire-mode-label">Draw Wire</span>
+        </button>
+        <div class="divider-v"></div>
+        <button id="btn-play-pause" class="btn btn-primary" title="Play / Pause (Space)">
+          <span class="btn-icon" id="play-pause-icon">▶</span>
+          <span id="play-pause-label">Play</span>
+        </button>
+        <button id="btn-step" class="btn" title="Single Tick Step (S)">
+          <span class="btn-icon">⏭</span> Step
+        </button>
+        <button id="btn-reset-sim" class="btn" title="Reset All Signals to LOW">
+          <span class="btn-icon">↺</span> Reset
+        </button>
+
+        <div class="speed-control" title="Simulation Tick Speed">
+          <label for="speed-slider">Speed</label>
+          <input id="speed-slider" type="range" min="1" max="30" value="8" />
+          <span id="speed-value" class="mono">8 Hz</span>
+        </div>
+
+        <div class="tick-readout" title="Discrete Simulation Tick">
+          <span class="label">TICK</span>
+          <span id="tick-counter" class="mono">0</span>
+        </div>
+      </div>
+
+      <div class="toolbar-group io-controls" role="group" aria-label="Presets and File I/O">
+        <div class="preset-group">
+          <button id="btn-preset-sr" class="btn" title="Load 2-Gate NOR SR-Latch">
+            Load SR-Latch
+          </button>
+          <button id="btn-preset-ha" class="btn" title="Load Half Adder">
+            Load Half Adder
+          </button>
+          <button id="btn-preset-osc" class="btn" title="Load Clocked Oscillator">
+            Load Oscillator
+          </button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <button id="btn-export" class="btn" title="Export Circuit as JSON">
+          Export JSON
+        </button>
+        <button id="btn-import" class="btn" title="Import Circuit from JSON">
+          Import JSON
+        </button>
+        <input id="file-import-input" type="file" accept=".json,application/json" hidden />
+
+        <button id="btn-clear" class="btn btn-danger" title="Clear Entire Board">
+          Clear
+        </button>
+      </div>
+    </header>
+
+    <div class="main-area">
+      <aside class="sidebar" aria-label="Component Palette">
+        <div class="sidebar-section">
+          <h2>I/O &amp; Clock</h2>
+          <div class="palette-grid">
+            <button class="palette-item" data-type="INPUT" title="Click or drag onto board">
+              <span class="palette-badge io">IN</span>
+              <span class="palette-name">Toggle Input</span>
+            </button>
+            <button class="palette-item" data-type="LED" title="Click or drag onto board">
+              <span class="palette-badge io">LED</span>
+              <span class="palette-name">LED Output</span>
+            </button>
+            <button class="palette-item" data-type="CLOCK" title="Click or drag onto board">
+              <span class="palette-badge io">CLK</span>
+              <span class="palette-name">Clock Pulse</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <h2>Logic Gates</h2>
+          <div class="palette-grid">
+            <button class="palette-item" data-type="AND" title="Click or drag onto board">
+              <span class="palette-badge">&amp;</span>
+              <span class="palette-name">AND</span>
+            </button>
+            <button class="palette-item" data-type="OR" title="Click or drag onto board">
+              <span class="palette-badge">≥1</span>
+              <span class="palette-name">OR</span>
+            </button>
+            <button class="palette-item" data-type="NOT" title="Click or drag onto board">
+              <span class="palette-badge">!</span>
+              <span class="palette-name">NOT</span>
+            </button>
+            <button class="palette-item" data-type="XOR" title="Click or drag onto board">
+              <span class="palette-badge">=1</span>
+              <span class="palette-name">XOR</span>
+            </button>
+            <button class="palette-item" data-type="NAND" title="Click or drag onto board">
+              <span class="palette-badge">!&amp;</span>
+              <span class="palette-name">NAND</span>
+            </button>
+            <button class="palette-item" data-type="NOR" title="Click or drag onto board">
+              <span class="palette-badge">!≥1</span>
+              <span class="palette-name">NOR</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-section help-box">
+          <h2>Controls</h2>
+          <ul>
+            <li><strong>Place:</strong> Click palette item or drag to board</li>
+            <li><strong>Move:</strong> Drag gate body (snaps to 20px grid)</li>
+            <li><strong>Wire:</strong> Click <span class="dot-out"></span> output → <span class="dot-in"></span> input</li>
+            <li><strong>Toggle:</strong> Click <code>IN</code> switch body</li>
+            <li><strong>Delete:</strong> Click wire, or select gate + <kbd>Del</kbd></li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="workspace-column">
+        <div class="workspace-viewport" id="workspace-viewport">
+          <div class="workspace-board" id="workspace-board" tabindex="0" aria-label="Circuit Board">
+            <svg id="wire-layer" class="wire-layer" width="1600" height="1000" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="grid-small" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1" />
+                </pattern>
+                <pattern id="grid-major" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <rect width="100" height="100" fill="url(#grid-small)" />
+                  <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(148, 163, 184, 0.16)" stroke-width="1" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#grid-major)" />
+              <g id="wires-group"></g>
+              <path id="preview-wire" class="preview-wire" d="" hidden></path>
+            </svg>
+
+            <div id="gates-layer" class="gates-layer"></div>
+          </div>
+        </div>
+
+        <section class="timing-panel" aria-label="Live Timing Diagram">
+          <div class="timing-header">
+            <span class="timing-title">TIMING DIAGRAM (LED &amp; CLOCK SIGNALS)</span>
+            <span id="status-message" class="status-message">Ready — double-buffered tick engine</span>
+          </div>
+          <div class="timing-body">
+            <canvas id="timing-canvas" width="900" height="96"></canvas>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/gates.js"></script>
+  <script defer src="js/simulator.js"></script>
+  <script defer src="js/presets.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
